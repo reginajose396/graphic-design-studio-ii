@@ -144,7 +144,7 @@ VIEWS.module = n => {
     const where = cov ? h('p', { style: 'margin:0 0 8px;font-size:.88rem' }, h('b', null, '✓ Part of '), h('a', { href: `#/l/${cov}?s=assign` }, `Assignment ${cov.replace('-', '.')}`), ` (Lesson ${cov.replace('-', '.')}: ${LESSONS[cov].title})`)
       : cov === null ? h('p', { style: 'margin:0 0 8px;font-size:.88rem' }, h('b', null, 'Optional extra practice. '), 'Not part of an assignment; not counted in progress.') : null;
     const B = (typeof EX_BRIEFS !== 'undefined') ? EX_BRIEFS[`${m.n}:${i}`] : null;
-    out.push(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }), exBrief(B, cov !== null),
+    out.push(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }), exBrief(B, cov !== null), labPreview('ex', { id: `${m.n}:${i}`, title: e.t }),
       h('div', { class: 'row' }, cov ? null : completeBtn(id, cov === null ? 'Mark extra practice done' : 'Mark exercise done'),
         h('button', { class: 'btn small', type: 'button', onclick: () => printBrief(`Exercise ${m.n}.${i + 1}`, `<h1>Exercise ${m.n}.${i + 1} — ${esc(e.t)}</h1><p class="meta">Week ${m.n}: ${esc(m.title)}</p><h2>Brief</h2><p>${e.d}</p>${exBriefHTML(B)}<h2>Checklist</h2><ul>${(B ? B.check : ['Sketches before software', 'Exercise completed']).map(c => `<li class="box">${c}</li>`).join('')}<li class="box">Self-critique using the critique questions</li><li class="box">One revision made and noted</li></ul><h2>Notes</h2><p style="height:2.5in"></p>`) }, '🖨 Print brief'),
         h('a', { class: 'btn small', href: `#/critique?ex=${m.n}:${i}` }, 'Critique it →'))));
