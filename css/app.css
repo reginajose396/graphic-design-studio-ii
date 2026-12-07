@@ -164,3 +164,17 @@ textarea{min-height:140px;resize:vertical}
 .brief-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:1000;overflow:auto}
 .brief-card{background:#fff;color:#111;max-width:760px;width:100%;border-radius:10px;padding:20px 24px;box-shadow:0 10px 40px rgba(0,0,0,.3)}
 .brief-body{font:16px/1.55 Georgia,serif}.brief-body table{border-collapse:collapse;width:100%}.brief-body td,.brief-body th{border:1px solid #999;padding:4px 6px;text-align:left}
+/* Check-your-work flip cards */
+.flip{perspective:1600px;margin:14px 0 26px;max-width:640px}
+.flip-inner{display:grid;transition:transform .6s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip.on .flip-inner{transform:rotateY(180deg)}
+.flip-face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+.flip-front{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:18px;align-items:center;align-content:center}
+.flip-back{transform:rotateY(180deg)}
+.flip-blank{aspect-ratio:1;border:3px dashed var(--line);border-radius:6px;display:grid;place-items:center;font:600 3rem var(--serif);color:var(--ink-3);background:var(--paper)}
+.flip-title{font-weight:600;margin:0 0 6px}
+.flip-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.flip-tabs .btn[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.flip-art{display:block;width:100%;max-height:420px;background:#ECE9E3;border-radius:6px}
+.flip-note{margin:10px 0 0;color:var(--ink-2)}
+@media (max-width:520px){.flip-front{grid-template-columns:1fr}.flip-blank{max-width:120px}}

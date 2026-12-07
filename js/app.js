@@ -157,7 +157,7 @@ VIEWS.lesson = lid => {
     sec.append(h('h2', { id: 'h-' + s.id }, s.title), h('ul', { class: 'seq', 'aria-label': 'Teaching stage' }, STAGES.map(([k, t], i) => h('li', { class: i === stageIdx ? 'on' : '' }, t))));
     if (s.html) sec.append(h('div', { html: s.html }));
     const sid = `L:${lid}:${s.id}`;
-    if (s.type === 'labs') s.labs.forEach(lab => sec.append(h('h3', null, lab.title), h('p', null, h('a', { class: 'btn small', href: yt(lab.yt, lab.app), target: '_blank', rel: 'noopener noreferrer' }, '▶ Find video tutorials on YouTube')), checklist(`L:${lid}:lab${lab.id}`, lab.steps, { numbered: true })));
+    if (s.type === 'labs') s.labs.forEach(lab => sec.append(h('h3', null, lab.title), h('p', null, h('a', { class: 'btn small', href: yt(lab.yt, lab.app), target: '_blank', rel: 'noopener noreferrer' }, '▶ Find video tutorials on YouTube')), checklist(`L:${lid}:lab${lab.id}`, lab.steps, { numbered: true }), labPreview(lid, lab)));
     if (s.type === 'exercises') s.exercises.forEach((e, i) => sec.append(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, e.t), h('p', { html: e.d }), completeBtn(`L:${lid}:sx${i}`, 'Mark done'))));
     if (s.type === 'assignment') sec.append(assignmentBlock(lid, s.assignment));
     if (s.type === 'quiz') sec.append(quiz(s.quizId, s.questions));
