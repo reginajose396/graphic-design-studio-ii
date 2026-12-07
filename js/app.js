@@ -106,6 +106,22 @@ function routineWidget() {
   return h('div', { class: 'card' }, h('label', { for: 'wk-sel' }, 'Week '), sel, list, sum);
 }
 
+/* Full exercise brief (data in exercise-briefs.js). Open by default for optional exercises. */
+function exBriefHTML(B) {
+  if (!B) return '';
+  const li = a => a.map(x => `<li>${x}</li>`).join('');
+  return `<h4>Why do this?</h4><p>${B.why}</p><h4>Set up</h4><p>${B.setup}</p>`
+    + (B.terms ? `<h4>What the words mean</h4><dl class="ex-terms">${B.terms.map(([t, d]) => `<dt>${t}</dt><dd>${d}</dd>`).join('')}</dl>` : '')
+    + `<h4>Steps</h4><ol>${li(B.steps)}</ol><h4>You’re done when…</h4><ul class="ex-check">${li(B.check)}</ul>`
+    + (B.avoid ? `<h4>Watch out for</h4><ul>${li(B.avoid)}</ul>` : '');
+}
+function exBrief(B, collapsed) {
+  if (!B) return null;
+  const d = h('details', { class: 'reveal ex-brief' }, h('summary', null, collapsed ? 'Full brief: steps and what “done” looks like' : 'Full brief'), h('div', { html: exBriefHTML(B) }));
+  if (!collapsed) d.open = true;
+  return d;
+}
+
 VIEWS.module = n => {
   const m = MODULES.find(x => x.n === +n); if (!m) return VIEWS.notfound();
   const p = pct(moduleItems(m));
@@ -127,9 +143,10 @@ VIEWS.module = n => {
     const id = `m${m.n}:ex:${i}`, cov = m.lessons ? (m.exCovered || [])[i] : undefined;
     const where = cov ? h('p', { style: 'margin:0 0 8px;font-size:.88rem' }, h('b', null, '✓ Part of '), h('a', { href: `#/l/${cov}?s=assign` }, `Assignment ${cov.replace('-', '.')}`), ` (Lesson ${cov.replace('-', '.')}: ${LESSONS[cov].title})`)
       : cov === null ? h('p', { style: 'margin:0 0 8px;font-size:.88rem' }, h('b', null, 'Optional extra practice. '), 'Not part of an assignment; not counted in progress.') : null;
-    out.push(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }),
+    const B = (typeof EX_BRIEFS !== 'undefined') ? EX_BRIEFS[`${m.n}:${i}`] : null;
+    out.push(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }), exBrief(B, cov !== null),
       h('div', { class: 'row' }, cov ? null : completeBtn(id, cov === null ? 'Mark extra practice done' : 'Mark exercise done'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => printBrief(`Exercise ${m.n}.${i + 1}`, `<h1>Exercise ${m.n}.${i + 1} — ${esc(e.t)}</h1><p class="meta">Week ${m.n}: ${esc(m.title)}</p><h2>Brief</h2><p>${e.d}</p><h2>Checklist</h2><ul><li class="box">Sketches before software</li><li class="box">Exercise completed</li><li class="box">Self-critique using the critique questions</li><li class="box">One revision made and noted</li></ul><h2>Notes</h2><p style="height:2.5in"></p>`) }, '🖨 Print brief'),
+        h('button', { class: 'btn small', type: 'button', onclick: () => printBrief(`Exercise ${m.n}.${i + 1}`, `<h1>Exercise ${m.n}.${i + 1} — ${esc(e.t)}</h1><p class="meta">Week ${m.n}: ${esc(m.title)}</p><h2>Brief</h2><p>${e.d}</p>${exBriefHTML(B)}<h2>Checklist</h2><ul>${(B ? B.check : ['Sketches before software', 'Exercise completed']).map(c => `<li class="box">${c}</li>`).join('')}<li class="box">Self-critique using the critique questions</li><li class="box">One revision made and noted</li></ul><h2>Notes</h2><p style="height:2.5in"></p>`) }, '🖨 Print brief'),
         h('a', { class: 'btn small', href: '#/critique' }, 'Critique it →'))));
   });
   if (!m.lessons) {

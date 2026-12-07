@@ -178,3 +178,12 @@ textarea{min-height:140px;resize:vertical}
 .flip-art{display:block;width:100%;max-height:420px;background:#ECE9E3;border-radius:6px}
 .flip-note{margin:10px 0 0;color:var(--ink-2)}
 @media (max-width:520px){.flip-front{grid-template-columns:1fr}.flip-blank{max-width:120px}}
+
+/* Exercise briefs */
+.ex-brief h4{margin:14px 0 4px;font-size:.95rem}
+.ex-brief p,.ex-brief li,.ex-brief dd{max-width:68ch}
+.ex-terms{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:6px 0}
+.ex-terms dt{font-weight:700}
+.ex-terms dd{margin:0}
+.ex-check{list-style:none;padding-left:0}
+.ex-check li::before{content:"☐ ";color:var(--accent,#5a3d8a)}
