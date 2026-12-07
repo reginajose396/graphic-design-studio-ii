@@ -187,3 +187,7 @@ textarea{min-height:140px;resize:vertical}
 .ex-terms dd{margin:0}
 .ex-check{list-style:none;padding-left:0}
 .ex-check li::before{content:"☐ ";color:var(--accent,#5a3d8a)}
+
+/* AI critique prompt */
+.ai-crit input,.ai-crit textarea{width:100%}
+.ai-crit #aiprompt{margin-top:10px;font-family:ui-monospace,Consolas,monospace}

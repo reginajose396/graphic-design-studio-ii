@@ -147,7 +147,7 @@ VIEWS.module = n => {
     out.push(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }), exBrief(B, cov !== null),
       h('div', { class: 'row' }, cov ? null : completeBtn(id, cov === null ? 'Mark extra practice done' : 'Mark exercise done'),
         h('button', { class: 'btn small', type: 'button', onclick: () => printBrief(`Exercise ${m.n}.${i + 1}`, `<h1>Exercise ${m.n}.${i + 1} — ${esc(e.t)}</h1><p class="meta">Week ${m.n}: ${esc(m.title)}</p><h2>Brief</h2><p>${e.d}</p>${exBriefHTML(B)}<h2>Checklist</h2><ul>${(B ? B.check : ['Sketches before software', 'Exercise completed']).map(c => `<li class="box">${c}</li>`).join('')}<li class="box">Self-critique using the critique questions</li><li class="box">One revision made and noted</li></ul><h2>Notes</h2><p style="height:2.5in"></p>`) }, '🖨 Print brief'),
-        h('a', { class: 'btn small', href: '#/critique' }, 'Critique it →'))));
+        h('a', { class: 'btn small', href: `#/critique?ex=${m.n}:${i}` }, 'Critique it →'))));
   });
   if (!m.lessons) {
     out.push(h('h2', null, 'Illustrator lab: ' + m.lab.title), h('p', null, h('a', { class: 'btn small', href: yt(m.lab.yt), target: '_blank', rel: 'noopener noreferrer' }, '▶ Find video tutorials on YouTube')),
@@ -250,6 +250,61 @@ VIEWS.critique = () => {
   const vocab = ['lacks organizational structure', 'unintended imbalance', 'competing dominance', 'negative space lacks meaningful relationships', 'visual congestion', 'geometrically centered but optically misaligned', 'insufficient variation in scale/direction/rhythm', 'detail compromises recognition/scalability', 'unclear reading path', 'inconsistent alignment/spacing/hierarchy weakens unity', 'clear focal point', 'active negative space', 'decisive hierarchy', 'intentional tension'];
   const notes = h('textarea', { id: 'cnotes', placeholder: 'Diagnosis, then the revision you will make.' });
   const chips = h('div', { class: 'seg', role: 'group', 'aria-label': 'Insert critique vocabulary' }, vocab.map(v => h('button', { type: 'button', onclick: () => { notes.value += (notes.value && !notes.value.endsWith(' ') ? ' ' : '') + v + '; '; notes.focus(); } }, v)));
+  /* AI critique via the student's own Claude chat: this site only builds the prompt; nothing is sent from here. */
+  const aiWhat = h('input', { type: 'text', id: 'aiwhat', placeholder: 'e.g. Poster for a tenant meeting, Exercise 1.1 “Six compositions”' });
+  const aiBrief = h('textarea', { id: 'aibrief', style: 'min-height:56px', placeholder: 'Paste or describe the brief: what it had to do, size, constraints.' });
+  const aiAud = h('input', { type: 'text', id: 'aiaud', placeholder: 'e.g. renters in a bilingual neighborhood; passers-by at a bus stop' });
+  const aiAsk = h('input', { type: 'text', id: 'aiask', placeholder: 'e.g. Is the hierarchy clear? Does the left side feel heavy?' });
+  const aiOut = h('textarea', { id: 'aiout', style: 'min-height:90px', placeholder: 'Optional: paste the feedback you got back, so it is saved with this critique.' });
+  const buildPrompt = () => {
+    const mine = answers.filter(([, t]) => t.value.trim()).map(([q, t]) => `- ${q} ${t.value.trim()}`).join('\n');
+    const total = GENERAL_RUBRIC.reduce((a, r) => a + r.pts, 0);
+    return [
+      'You are an experienced graphic design instructor giving a studio critique. I have attached an image of my work.',
+      '',
+      `WHAT IT IS: ${aiWhat.value.trim() || title.value.trim() || '(not given)'}`,
+      `THE BRIEF: ${aiBrief.value.trim() || '(not given; judge it as a self-directed piece)'}`,
+      `AUDIENCE: ${aiAud.value.trim() || '(not given)'}`,
+      aiAsk.value.trim() ? `I ESPECIALLY WANT FEEDBACK ON: ${aiAsk.value.trim()}` : '',
+      '',
+      `Grade it with this rubric (${total} points total):`,
+      ...GENERAL_RUBRIC.map(r => `- ${r.name}: ${r.pts} pts`),
+      '',
+      mine ? `My own self-critique so far:\n${mine}` : '',
+      notes.value.trim() ? `My diagnosis and revision plan: ${notes.value.trim()}` : '',
+      '',
+      'Please respond with:',
+      '1. What you see first, second and third, and whether that reading order serves the brief.',
+      '2. A score for each rubric line with one or two sentences of evidence pointing to specific parts of the image.',
+      '3. What is working (be specific).',
+      '4. The three revisions that would improve it most, in priority order, each with a concrete how-to (sizes, spacing, Illustrator or InDesign steps where useful).',
+      '5. Where my self-critique agrees or disagrees with yours.',
+      'Treat design principles as tendencies with reasons, not fixed rules. If something in the image is unclear or too small to judge, say so instead of guessing. Do not invent quotations, citations or references.'
+    ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
+  };
+  /* Arriving from an exercise's "Critique it →": prefill what it is and its brief */
+  (() => {
+    const ex = new URLSearchParams(location.hash.split('?')[1] || '').get('ex'); if (!ex) return;
+    const [mn, ei] = ex.split(':').map(Number), M = MODULES.find(x => x.n === mn), E = M && M.exercises[ei]; if (!E) return;
+    const txt = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.trim(); };
+    const B = typeof EX_BRIEFS !== 'undefined' ? EX_BRIEFS[ex] : null;
+    aiWhat.value = `Exercise ${mn}.${ei + 1} “${E.t}” (Module ${mn}: ${M.title})`;
+    title.value = `Exercise ${mn}.${ei + 1} · ${E.t}`;
+    aiBrief.value = [txt(E.d), B ? 'Setup: ' + txt(B.setup) : '', B ? 'Done when: ' + B.check.map(txt).join(' ') : ''].filter(Boolean).join('\n');
+  })();
+  const aiPrompt = h('textarea', { id: 'aiprompt', readonly: true, style: 'min-height:140px;font-size:.85rem', 'aria-label': 'Generated critique prompt' });
+  const aiBuild = h('button', { class: 'btn primary', type: 'button', onclick: () => { aiPrompt.value = buildPrompt(); copyText(aiPrompt.value, 'Prompt copied. Now open Claude, paste it and attach your image.'); } }, '📋 Build and copy prompt');
+  const aiPanel = h('div', { class: 'card ai-crit' },
+    h('p', null, 'Get a second opinion from an AI. This site builds a grading prompt from the rubric and your notes. You paste it into ', h('b', null, 'your own'), ' Claude chat and attach your image there. The grading happens in Claude, not on this site.'),
+    h('ol', null, h('li', null, 'Fill in what you can below (it helps to answer the critique questions above first).'), h('li', null, 'Click “Build and copy prompt”.'), h('li', null, 'Open Claude, paste the prompt, and attach the image of your work (the paperclip or +).'), h('li', null, 'Read the feedback critically: it’s an opinion, not a grade from an instructor. Paste the useful parts back here to save them.')),
+    h('label', { for: 'aiwhat', style: 'font-weight:600' }, 'What is the piece?'), aiWhat,
+    h('label', { for: 'aibrief', style: 'font-weight:600;display:block;margin-top:8px' }, 'The brief'), aiBrief,
+    h('label', { for: 'aiaud', style: 'font-weight:600;display:block;margin-top:8px' }, 'Audience'), aiAud,
+    h('label', { for: 'aiask', style: 'font-weight:600;display:block;margin-top:8px' }, 'What do you most want feedback on?'), aiAsk,
+    h('div', { class: 'row', style: 'margin-top:10px' }, aiBuild, h('a', { class: 'btn', href: 'https://claude.ai/new', target: '_blank', rel: 'noopener noreferrer' }, 'Open Claude ↗')),
+    aiPrompt,
+    h('p', { class: 'muted', style: 'font-size:.85rem' }, 'Privacy: this site sends nothing anywhere. When you paste the prompt and attach your image in Claude, they go to Anthropic under your own account and its settings. You need a Claude account (the free plan works). Other AI chat apps that accept images will also understand the prompt.'),
+    h('label', { for: 'aiout', style: 'font-weight:600' }, 'AI feedback to keep (optional)'), aiOut);
   const scoreSel = h('select', { style: 'width:auto', id: 'cscore' }, ['—', 1, 2, 3, 4, 5].map(v => h('option', null, v)));
   const save = h('button', { class: 'btn primary', type: 'button' }, 'Save critique');
   const list = h('div', { class: 'grid' });
@@ -257,9 +312,9 @@ VIEWS.critique = () => {
     if (!title.value.trim()) { toast('Give the critique a title.'); title.focus(); return; }
     let thumb = '';
     if (st.img) { thumb = await makeThumb(img); }
-    Store.addCritique({ id: Date.now(), date: new Date().toISOString(), title: title.value.trim(), thumb, score: scoreSel.value, answers: answers.map(([q, t]) => [q, t.value]).filter(a => a[1].trim()), notes: notes.value });
+    Store.addCritique({ id: Date.now(), date: new Date().toISOString(), title: title.value.trim(), thumb, score: scoreSel.value, answers: answers.map(([q, t]) => [q, t.value]).filter(a => a[1].trim()), notes: notes.value, ai: aiOut.value.trim() });
     toast('Critique saved in this browser.'); drawList();
-    title.value = ''; notes.value = ''; answers.forEach(a => a[1].value = '');
+    title.value = ''; notes.value = ''; aiOut.value = ''; aiPrompt.value = ''; answers.forEach(a => a[1].value = '');
   };
   function drawList() {
     list.innerHTML = '';
@@ -267,18 +322,19 @@ VIEWS.critique = () => {
     if (!cs.length) list.append(h('p', { class: 'muted' }, 'No saved critiques yet.'));
     cs.forEach(c => list.append(h('div', { class: 'card' }, c.thumb ? h('img', { class: 'thumb', src: c.thumb, alt: 'Thumbnail of ' + c.title }) : null, h('h3', { style: 'margin:.4em 0 0;font-size:1rem' }, c.title),
       h('small', null, new Date(c.date).toLocaleDateString() + (c.score !== '—' ? ` · overall ${c.score}/5` : '')),
-      h('details', null, h('summary', null, 'Read'), c.answers.map(([q, a]) => h('p', null, h('b', null, q), h('br'), a)), c.notes ? h('p', null, h('b', null, 'Diagnosis & revision: '), c.notes) : null),
+      h('details', null, h('summary', null, 'Read'), c.answers.map(([q, a]) => h('p', null, h('b', null, q), h('br'), a)), c.notes ? h('p', null, h('b', null, 'Diagnosis & revision: '), c.notes) : null, c.ai ? h('p', { style: 'white-space:pre-wrap' }, h('b', null, 'AI feedback (from Claude): '), c.ai) : null),
       h('button', { class: 'btn small', type: 'button', onclick: (e) => { if (armedOK(e.currentTarget, 'Click again to delete')) { Store.deleteCritique(c.id); drawList(); } } }, 'Delete'))));
   }
   drawList();
   return [h('h1', null, 'Critique Studio'),
-    h('p', null, 'A self-critique workflow. Load an image of your work, use the overlays to test structure, answer the critique questions, then save a record. Nothing is uploaded or analyzed automatically: the judgment is yours, and these tools help you look.'),
+    h('p', null, 'A self-critique workflow. Load an image of your work, use the overlays to test structure, answer the critique questions, then save a record. Nothing is uploaded or analyzed by this site: the judgment is yours, and these tools help you look. If you want an AI second opinion, the AI critique section builds a prompt you can take to Claude.'),
     h('div', { class: 'card' }, h('label', { for: 'cfile', style: 'font-weight:600' }, 'Image of your work '), file, h('div', { style: 'margin-top:10px' }, tools), h('div', { style: 'margin-top:10px' }, stage)),
     h('h2', null, 'Contrast checker'), h('div', { 'data-demo': 'contrast' }),
     h('h2', null, 'Written critique'),
     h('label', { for: 'ctitle', style: 'font-weight:600' }, 'Title'), title,
     ...answers.map(([q, ta], i) => h('div', { style: 'margin-top:10px' }, h('label', { for: 'cq' + i, style: 'font-weight:600' }, q), ta)),
     h('h3', null, 'Diagnosis & revision plan'), h('p', { class: 'muted' }, 'Click a phrase to insert precise vocabulary.'), chips, notes,
+    h('h2', null, 'AI critique (optional, in Claude)'), aiPanel,
     h('div', { class: 'row', style: 'margin-top:10px' }, h('label', { for: 'cscore' }, 'Overall (1–5) '), scoreSel, save),
     h('h2', null, 'Saved critiques'), list];
 };
