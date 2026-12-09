@@ -43,7 +43,7 @@ function renderNav() {
   nav.append(h('li', { class: 'nav-h' }, 'Modules'));
   MODULES.forEach(m => nav.append(link(`#/m/${m.n}`, [h('span', { class: 'wk' }, String(m.n).padStart(2, '0')), m.title], h('span', { class: 'pct' }, pct(moduleItems(m)) + '%'))));
   nav.append(h('li', { class: 'nav-h' }, 'Studio'));
-  [['#/projects', 'Major projects'], ['#/critique', 'Critique Studio'], ['#/drill', 'Name that tool'], ['#/extra-labs', 'Extra labs']].forEach(([a, b]) => nav.append(link(a, b)));
+  [['#/projects', 'Major projects'], ['#/briefs', 'Client briefs'], ['#/critique', 'Critique Studio'], ['#/posters', 'Poster workshop'], ['#/drill', 'Name that tool'], ['#/extra-labs', 'Extra labs']].forEach(([a, b]) => nav.append(link(a, b)));
   nav.append(h('li', { class: 'nav-h' }, 'Reference'));
   [['#/theory', 'Theory map'], ['#/library', 'Reading library'], ['#/glossary', 'Glossary'], ['#/shortcuts', 'Windows shortcuts'], ['#/settings', 'Progress & data']].forEach(([a, b]) => nav.append(link(a, b)));
   markCurrent();
@@ -52,7 +52,7 @@ function markCurrent() {
   const hsh = location.hash || '#/';
   document.querySelectorAll('#nav a').forEach(a => {
     const href = a.getAttribute('href');
-    const on = href === hsh || (href !== '#/' && hsh.startsWith(href + '/')) || (href.startsWith('#/m/') && hsh.startsWith('#/l/') && LESSONS[hsh.slice(4)]?.module === +href.slice(4));
+    const on = href === hsh || (href !== '#/' && (hsh.startsWith(href + '/') || hsh.startsWith(href + '?'))) || (href.startsWith('#/m/') && hsh.startsWith('#/l/') && LESSONS[hsh.slice(4)]?.module === +href.slice(4));
     if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
 }
@@ -70,7 +70,7 @@ VIEWS.dashboard = () => {
   const out = [
     h('p', { class: 'eyebrow' }, '12 weeks · 36 core exercises · 4 major projects'),
     h('h1', null, 'Graphic Design Studio II'),
-    h('p', null, 'Intermediate-to-advanced studio practice in Adobe Illustrator (Windows), for learners who already know the Illustrator basics. Each week: explain → demonstrate → guided practice → independent work → critique → revision.'),
+    h('p', null, 'Intermediate-to-advanced studio practice in Adobe Illustrator (Windows), with Photoshop for image-led posters and InDesign for multi-page layout, for learners who already know the Illustrator basics. Each week: explain → demonstrate → guided practice → independent work → critique → revision.'),
     h('div', { class: 'grid two' },
       h('div', { class: 'card' }, h('p', { class: 'eyebrow' }, 'Overall progress'), h('p', { class: 'score' }, overall + '%'), bar(overall),
         h('p', { class: 'muted', style: 'font-size:.85rem' }, 'Saved in this browser only. Use Progress & data to back up.')),
@@ -144,9 +144,9 @@ VIEWS.module = n => {
     const where = cov ? h('p', { style: 'margin:0 0 8px;font-size:.88rem' }, h('b', null, '✓ Part of '), h('a', { href: `#/l/${cov}?s=assign` }, `Assignment ${cov.replace('-', '.')}`), ` (Lesson ${cov.replace('-', '.')}: ${LESSONS[cov].title})`)
       : cov === null ? h('p', { style: 'margin:0 0 8px;font-size:.88rem' }, h('b', null, 'Optional extra practice. '), 'Not part of an assignment; not counted in progress.') : null;
     const B = (typeof EX_BRIEFS !== 'undefined') ? EX_BRIEFS[`${m.n}:${i}`] : null;
-    out.push(h('div', { class: 'card', style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }), exBrief(B, cov !== null), labPreview('ex', { id: `${m.n}:${i}`, title: e.t }),
+    out.push(h('div', { class: 'card', id: `ex-${m.n}-${i}`, style: 'margin:10px 0' }, h('h3', { style: 'margin-top:0' }, `Exercise ${m.n}.${i + 1} · ${e.t}`), where, h('p', { html: e.d }), programTip(`${m.n}:${i}`), clientPicker(`${m.n}:${i}`), exBrief(B, cov !== null), labPreview('ex', { id: `${m.n}:${i}`, title: e.t }),
       h('div', { class: 'row' }, cov ? null : completeBtn(id, cov === null ? 'Mark extra practice done' : 'Mark exercise done'),
-        h('button', { class: 'btn small', type: 'button', onclick: () => printBrief(`Exercise ${m.n}.${i + 1}`, `<h1>Exercise ${m.n}.${i + 1} — ${esc(e.t)}</h1><p class="meta">Week ${m.n}: ${esc(m.title)}</p><h2>Brief</h2><p>${e.d}</p>${exBriefHTML(B)}<h2>Checklist</h2><ul>${(B ? B.check : ['Sketches before software', 'Exercise completed']).map(c => `<li class="box">${c}</li>`).join('')}<li class="box">Self-critique using the critique questions</li><li class="box">One revision made and noted</li></ul><h2>Notes</h2><p style="height:2.5in"></p>`) }, '🖨 Print brief'),
+        h('button', { class: 'btn small', type: 'button', onclick: () => printBrief(`Exercise ${m.n}.${i + 1}`, `<h1>Exercise ${m.n}.${i + 1} — ${esc(e.t)}</h1><p class="meta">Week ${m.n}: ${esc(m.title)}</p><h2>Brief</h2><p>${e.d}</p>${clientFor(`${m.n}:${i}`) ? clientHTML(clientFor(`${m.n}:${i}`)) : ''}${exBriefHTML(B)}<h2>Checklist</h2><ul>${(B ? B.check : ['Sketches before software', 'Exercise completed']).map(c => `<li class="box">${c}</li>`).join('')}<li class="box">Self-critique using the critique questions</li><li class="box">One revision made and noted</li></ul><h2>Notes</h2><p style="height:2.5in"></p>`) }, '🖨 Print brief'),
         h('a', { class: 'btn small', href: `#/critique?ex=${m.n}:${i}` }, 'Critique it →'))));
   });
   if (!m.lessons) {
@@ -189,7 +189,7 @@ VIEWS.lesson = lid => {
 
 function assignmentBlock(lid, a) {
   const wrap = h('div');
-  wrap.append(h('div', { class: 'card', html: a.brief }));
+  wrap.append(h('div', { class: 'card', html: a.brief }), ...assignmentClients(lid));
   wrap.append(h('div', { class: 'row', style: 'margin:10px 0' }, h('button', { class: 'btn small', type: 'button', onclick: () => printBrief('Assignment', `<h1>Assignment ${lid.replace('-', '.')}</h1>${a.brief}<h2>Checklist</h2><ul>${a.checklist.map(c => `<li class="box">${esc(c)}</li>`).join('')}</ul><h2>Rubric</h2><table><tr><th>Criterion</th><th>Points</th><th>Score</th></tr>${a.rubric.map(r => `<tr><td>${esc(r.name)}</td><td>${r.pts}</td><td></td></tr>`).join('')}</table>`) }, '🖨 Print brief'), h('a', { class: 'btn small', href: '#/critique' }, 'Open Critique Studio →')));
   wrap.append(h('h3', null, 'Checklist'), checklist(`${a.id}:chk`, a.checklist));
   wrap.append(h('h3', null, 'Reflection'), reflection(`${a.id}:refl`, a.reflect));
@@ -205,15 +205,18 @@ VIEWS.project = id => {
   const p = PROJECTS.find(x => x.id === id); if (!p) return VIEWS.notfound();
   const sheet = h('div');
   PROJECT_SHEET_FIELDS.forEach(([k, l]) => sheet.append(h('div', { style: 'margin:10px 0' }, reflection(`${p.id}:sheet:${k}`, { prompt: l, rows: 3 }))));
-  const printSheet = () => printBrief(p.title, `<h1>${esc(p.title)}</h1><p class="meta">Weeks ${p.weeks}</p><p>${esc(p.brief)}</p><h2>Project sheet</h2>${PROJECT_SHEET_FIELDS.map(([k, l]) => `<h3 style="font-size:11pt;margin:8pt 0 2pt">${esc(l)}</h3><p>${esc(Store.note(`${p.id}:sheet:${k}`)) || '<span style="color:#999">—</span>'}</p>`).join('')}<h2>Milestones</h2><ul>${p.milestones.map(m => `<li class="box">${esc(m)}</li>`).join('')}</ul>`);
-  return [h('p', { class: 'eyebrow' }, `Major project · Weeks ${p.weeks}`), h('h1', null, p.title), h('p', null, p.brief),
+  const printSheet = () => printBrief(p.title, `<h1>${esc(p.title)}</h1><p class="meta">Weeks ${p.weeks}</p><p>${esc(p.brief)}</p>${clientFor(p.id) ? clientHTML(clientFor(p.id)) : ''}<h2>Project sheet</h2>${PROJECT_SHEET_FIELDS.map(([k, l]) => `<h3 style="font-size:11pt;margin:8pt 0 2pt">${esc(l)}</h3><p>${esc(Store.note(`${p.id}:sheet:${k}`)) || '<span style="color:#999">—</span>'}</p>`).join('')}<h2>Milestones</h2><ul>${p.milestones.map(m => `<li class="box">${esc(m)}</li>`).join('')}</ul>`);
+  return [h('p', { class: 'eyebrow' }, `Major project · Weeks ${p.weeks}`), h('h1', null, p.title), h('p', null, p.brief), clientPicker(p.id),
     h('h2', null, 'Milestones'), checklist(`${p.id}:ms`, p.milestones),
     ...(p.indesign ? [h('h2', null, p.indesign.title), h('div', { html: p.indesign.intro }), h('p', null, h('a', { class: 'btn small', href: yt(p.indesign.yt, 'InDesign'), target: '_blank', rel: 'noopener noreferrer' }, '▶ Find InDesign tutorials on YouTube')), checklist(`${p.id}:id`, p.indesign.steps, { numbered: true })] : []),
+    ...(p.photoshop ? [h('h2', null, p.photoshop.title), h('div', { html: p.photoshop.intro }), h('p', null, h('a', { class: 'btn small', href: yt(p.photoshop.yt, 'Photoshop'), target: '_blank', rel: 'noopener noreferrer' }, '▶ Find Photoshop tutorials on YouTube')), checklist(`${p.id}:ps`, p.photoshop.steps, { numbered: true })] : []),
     h('h2', null, 'Project sheet'), h('p', { class: 'muted' }, 'A planning form. Fill it in before designing, and revisit it at critique.'), sheet,
     h('button', { class: 'btn', type: 'button', onclick: printSheet }, '🖨 Print project sheet'),
     h('h2', null, 'Assessment · 100-point rubric'), rubric(`${p.id}:rub`, GENERAL_RUBRIC, { note: 'Adapt to constraints: mark criteria N/A when the brief excludes them (e.g. color in a black-and-white project).' })];
 };
 
+VIEWS.briefs = () => clientsPage();
+VIEWS.posters = () => postersPage();
 
 /* ---------- Critique Studio ---------- */
 VIEWS.critique = () => {
@@ -256,7 +259,12 @@ VIEWS.critique = () => {
   const aiAud = h('input', { type: 'text', id: 'aiaud', placeholder: 'e.g. renters in a bilingual neighborhood; passers-by at a bus stop' });
   const aiAsk = h('input', { type: 'text', id: 'aiask', placeholder: 'e.g. Is the hierarchy clear? Does the left side feel heavy?' });
   const aiOut = h('textarea', { id: 'aiout', style: 'min-height:90px', placeholder: 'Optional: paste the feedback you got back, so it is saved with this critique.' });
+  const aiClient = h('select', { id: 'aiclient', style: 'width:auto' }, h('option', { value: '' }, 'None'), Object.entries(CLIENT_CATS).map(([k, l]) => h('optgroup', { label: l }, CLIENTS.filter(c => c.cat === k).map(c => h('option', { value: c.id }, c.name)))));
+  let audFilled = '';
+  const setClient = id => { aiClient.value = id; const c = clientById(id); if (aiAud.value === audFilled) aiAud.value = audFilled = c ? c.audience : ''; };
+  aiClient.onchange = () => setClient(aiClient.value);
   const buildPrompt = () => {
+    const client = clientById(aiClient.value);
     const mine = answers.filter(([, t]) => t.value.trim()).map(([q, t]) => `- ${q} ${t.value.trim()}`).join('\n');
     const total = GENERAL_RUBRIC.reduce((a, r) => a + r.pts, 0);
     return [
@@ -264,6 +272,7 @@ VIEWS.critique = () => {
       '',
       `WHAT IT IS: ${aiWhat.value.trim() || title.value.trim() || '(not given)'}`,
       `THE BRIEF: ${aiBrief.value.trim() || '(not given; judge it as a self-directed piece)'}`,
+      client ? `THE CLIENT (fictional):\n${clientText(client)}` : '',
       `AUDIENCE: ${aiAud.value.trim() || '(not given)'}`,
       aiAsk.value.trim() ? `I ESPECIALLY WANT FEEDBACK ON: ${aiAsk.value.trim()}` : '',
       '',
@@ -277,14 +286,18 @@ VIEWS.critique = () => {
       '1. What you see first, second and third, and whether that reading order serves the brief.',
       '2. A score for each rubric line with one or two sentences of evidence pointing to specific parts of the image.',
       '3. What is working (be specific).',
-      '4. The three revisions that would improve it most, in priority order, each with a concrete how-to (sizes, spacing, Illustrator or InDesign steps where useful).',
+      '4. The three revisions that would improve it most, in priority order, each with a concrete how-to (sizes, spacing, Illustrator, Photoshop or InDesign steps where useful).',
       '5. Where my self-critique agrees or disagrees with yours.',
+      client ? '6. Does it solve this client’s problem? Check the supplied text word for word against what appears in the image, note anything they asked to avoid, and say how the client and their audience might react. I may have made only one of the pieces they asked for; judge the one attached.' : '',
       'Treat design principles as tendencies with reasons, not fixed rules. If something in the image is unclear or too small to judge, say so instead of guessing. Do not invent quotations, citations or references.'
     ].filter((l, i, a) => l !== '' || a[i - 1] !== '').join('\n');
   };
   /* Arriving from an exercise's "Critique it →": prefill what it is and its brief */
   (() => {
-    const ex = new URLSearchParams(location.hash.split('?')[1] || '').get('ex'); if (!ex) return;
+    const q = new URLSearchParams(location.hash.split('?')[1] || ''), ex = q.get('ex'), picked = clientById(q.get('brief')) || (ex && clientFor(ex));
+    if (picked) setClient(picked.id);
+    if (picked && !ex) { aiWhat.value = `Work for ${picked.name}`; title.value = picked.name; }
+    if (!ex) return;
     const [mn, ei] = ex.split(':').map(Number), M = MODULES.find(x => x.n === mn), E = M && M.exercises[ei]; if (!E) return;
     const txt = html => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.trim(); };
     const B = typeof EX_BRIEFS !== 'undefined' ? EX_BRIEFS[ex] : null;
@@ -299,6 +312,7 @@ VIEWS.critique = () => {
     h('ol', null, h('li', null, 'Fill in what you can below (it helps to answer the critique questions above first).'), h('li', null, 'Click “Build and copy prompt”.'), h('li', null, 'Open Claude, paste the prompt, and attach the image of your work (the paperclip or +).'), h('li', null, 'Read the feedback critically: it’s an opinion, not a grade from an instructor. Paste the useful parts back here to save them.')),
     h('label', { for: 'aiwhat', style: 'font-weight:600' }, 'What is the piece?'), aiWhat,
     h('label', { for: 'aibrief', style: 'font-weight:600;display:block;margin-top:8px' }, 'The brief'), aiBrief,
+    h('label', { for: 'aiclient', style: 'font-weight:600;display:block;margin-top:8px' }, 'Client brief, if you used one'), aiClient,
     h('label', { for: 'aiaud', style: 'font-weight:600;display:block;margin-top:8px' }, 'Audience'), aiAud,
     h('label', { for: 'aiask', style: 'font-weight:600;display:block;margin-top:8px' }, 'What do you most want feedback on?'), aiAsk,
     h('div', { class: 'row', style: 'margin-top:10px' }, aiBuild, h('a', { class: 'btn', href: 'https://claude.ai/new', target: '_blank', rel: 'noopener noreferrer' }, 'Open Claude ↗')),
@@ -414,7 +428,7 @@ VIEWS.theory = () => {
 
 VIEWS.glossary = () => [h('h1', null, 'Glossary'), h('dl', { class: 'gloss' }, GLOSSARY.sort((a, b) => a[0].localeCompare(b[0])).flatMap(([t, d]) => [h('dt', null, t), h('dd', null, d)]))];
 
-VIEWS.shortcuts = () => [h('h1', null, 'Illustrator shortcuts · Windows'), h('p', { class: 'muted' }, 'Defaults in recent Illustrator versions. Check or customize them under Edit > Keyboard Shortcuts (Alt+Shift+Ctrl+K); some differ by version or keyboard layout.'),
+VIEWS.shortcuts = () => [h('h1', null, 'Shortcuts · Windows'), h('p', { class: 'muted' }, 'Illustrator first, then Photoshop and InDesign. These are the defaults in recent versions. Check or customize them under Edit > Keyboard Shortcuts (Alt+Shift+Ctrl+K); some differ by version or keyboard layout.'),
   FRAMED ? null : h('button', { class: 'btn small noprint', type: 'button', onclick: () => window.print() }, '🖨 Print this page'),
   ...SHORTCUTS.map(([g, rows]) => h('div', null, h('h2', null, g), h('div', { class: 'tablewrap' }, h('table', null, h('tbody', null, rows.map(([k, d]) => h('tr', null, h('td', { style: 'width:40%' }, ...k.split(/(\+| \/ )/).map(p => /^(\+| \/ )$/.test(p) ? p : h('kbd', null, p))), h('td', null, d))))))))];
 

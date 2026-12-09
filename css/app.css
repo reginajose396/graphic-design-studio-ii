@@ -191,3 +191,17 @@ textarea{min-height:140px;resize:vertical}
 /* AI critique prompt */
 .ai-crit input,.ai-crit textarea{width:100%}
 .ai-crit #aiprompt{margin-top:10px;font-family:ui-monospace,Consolas,monospace}
+
+/* Client briefs */
+.client-pick{margin:14px 0;padding:12px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.client-pick label{font-weight:600}
+.client-pick select{width:auto;max-width:100%}
+.client-pick p{margin:8px 0}
+.client-letter{margin:16px 0;font-family:var(--serif);font-size:1.06rem;max-width:68ch}
+.client-letter footer{font:.88rem var(--sans);color:var(--ink-2)}
+.client-uses{list-style:none;padding:0}
+.client-uses li{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);max-width:68ch}
+.sign-tool input[type=text],.sign-tool select{width:100%}
+.program-tip{font-size:.92rem;margin:8px 0}
+.photo-tool input[type=number],.photo-tool select{width:100%}
+.photo-tool .controls>label{display:block;margin-top:8px;font-size:.9rem}

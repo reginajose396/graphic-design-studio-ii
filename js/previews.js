@@ -110,7 +110,7 @@ function labPreview(lid, lab) {
   const front = h('div', { class: 'flip-face flip-front' },
     h('div', { class: 'flip-blank', 'aria-hidden': 'true' }, '?'),
     h('div', null, h('p', { class: 'flip-title' }, 'Check your work'),
-      h('p', null, 'Do the steps in Illustrator first. Then flip the card to see what your artboard should look like at each stage.'),
+      h('p', null, `Do the steps ${lid === 'ex' ? '' : `in ${lab.app || 'Illustrator'} `}first. Then flip the card to see what your artboard should look like at each stage.`),
       h('button', { class: 'btn primary', type: 'button', onclick: () => flip(true) }, 'Flip to check ↻')));
   const back = h('div', { class: 'flip-face flip-back' },
     h('div', { class: 'row', style: 'justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' },
