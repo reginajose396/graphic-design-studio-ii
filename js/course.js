@@ -294,10 +294,10 @@ const READING_LIBRARY = [
   { b: LIB.pater21, use: 'Modules 8, 12', note: 'Part 1: Designer as Scribe (p. 21), Engineer (p. 75), Brander (p. 131), Salesperson (p. 181). Part 2: Worker, Entrepreneur, Amateur, Educator. Part 3: Hacker, Futurist, Philanthropist, Activist; six design collectives.' },
   { b: LIB.lupton, use: 'Modules 1, 3, 11', note: 'Theory (feminism p. 10, systemic racism p. 12, anti-racism p. 14, intersectionality p. 16, equality vs. equity p. 21, disability theory p. 36, typographic binaries p. 64); History (International Symbol of Access p. 104); Work (internships, wage gaps, salary transparency…).' },
   { b: LIB.dj, use: 'Modules 1, 11, 12, Project 4', note: 'Introduction; 1 Design Values; 2 Design Practices (“Nothing about Us without Us”); 3 Design Narratives; 4 Design Sites; 5 Design Pedagogies; Directions for Future Work.' },
-  { b: LIB.soc, use: 'Modules 1, 4, 12, Project 4', note: 'Exhibition catalog of social-movement graphics. Your file appears to be a scan without searchable text, so no page references are given.' },
-  { b: LIB.lodder, use: 'Modules 4, 6, 9', note: 'The standard scholarly account of Constructivism’s shift from art to production. Your file appears to be a scan without searchable text, so no page references are given.' },
+  { b: LIB.soc, use: 'Modules 1, 4, 12, Project 4', note: 'Exhibition catalog of social-movement graphics. No page references are given here.' },
+  { b: LIB.lodder, use: 'Modules 4, 6, 9', note: 'The standard scholarly account of Constructivism’s shift from art to production. No page references are given here.' },
   { b: LIB.mosco, use: 'Module 8 (critical lens)', note: 'Ch. 1 Overview (incl. “Commodifying content, audiences, and labor,” “Structuration”); ch. 2–3 What is political economy?' },
-  { b: LIB.fuchs, use: 'Module 12, Project 4', note: 'Critical theory of communication under capitalism (University of Westminster Press). Your copy is a .mobi file, which couldn’t be read here, so no chapters are cited.' }
+  { b: LIB.fuchs, use: 'Module 12, Project 4', note: 'Critical theory of communication under capitalism (University of Westminster Press). No chapters are cited here.' }
 ];
 
 const GLOSSARY = [
